@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}TrueScript{% endblock %}</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0f1a;
+  --bg2: #131629;
+  --card: #1a1e35;
+  --card2: #1f2440;
+  --border: rgba(99,115,255,0.15);
+  --accent: #6373ff;
+  --accent2: #a78bfa;
+  --teal: #00e5cc;
+  --pink: #ff4f9a;
+  --gold: #ffd166;
+  --text: #e8eaf6;
+  --text2: #8b90b8;
+  --success: #00e5a0;
+  --danger: #ff4f6a;
+  --warning: #ffb347;
+  --radius: 16px;
+  --shadow: 0 8px 32px rgba(0,0,0,0.4);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+h1,h2,h3,h4,h5 { font-family: 'Syne', sans-serif; }
+a { text-decoration: none; color: inherit; }
+.flash-messages { position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
+.flash { padding: 14px 20px; border-radius: 12px; font-weight: 600; font-size: 0.9rem; animation: slideIn 0.4s ease; backdrop-filter: blur(20px); border: 1px solid; }
+.flash.success { background: rgba(0,229,160,0.15); border-color: var(--success); color: var(--success); }
+.flash.error { background: rgba(255,79,106,0.15); border-color: var(--danger); color: var(--danger); }
+@keyframes slideIn { from { transform: translateX(120px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; border-radius: 12px; font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 0.9rem; border: none; cursor: pointer; transition: all 0.25s ease; }
+.btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: white; }
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(99,115,255,0.4); }
+.btn-danger { background: linear-gradient(135deg, var(--danger), #c0392b); color: white; }
+.btn-success { background: linear-gradient(135deg, var(--success), #00b894); color: #0d0f1a; }
+.btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--text2); }
+.btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+.badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 12px; border-radius: 100px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em; }
+.badge-low { background: rgba(0,229,160,0.15); color: var(--success); border: 1px solid rgba(0,229,160,0.3); }
+.badge-medium { background: rgba(255,179,71,0.15); color: var(--warning); border: 1px solid rgba(255,179,71,0.3); }
+.badge-high { background: rgba(255,79,106,0.15); color: var(--danger); border: 1px solid rgba(255,79,106,0.3); }
+.badge-pending { background: rgba(139,144,184,0.15); color: var(--text2); border: 1px solid rgba(139,144,184,0.3); }
+.badge-graded { background: rgba(99,115,255,0.15); color: var(--accent); border: 1px solid rgba(99,115,255,0.3); }
+</style>
+{% block extra_css %}{% endblock %}
+</head>
+<body>
+<div class="flash-messages">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+      <div class="flash {{ cat }}"><i class="fas fa-{% if cat == 'success' %}check-circle{% else %}exclamation-circle{% endif %}"></i> {{ msg }}</div>
+    {% endfor %}
+  {% endwith %}
+</div>
+{% block content %}{% endblock %}
+<script>
+setTimeout(() => {
+  document.querySelectorAll('.flash').forEach(f => f.style.opacity = '0');
+}, 3500);
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

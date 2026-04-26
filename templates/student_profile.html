@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import sidebar, topbar %}
+{% block title %}TrueScript — My Profile{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+{% block content %}
+<div class="layout">
+  {{ sidebar('student', 'profile') }}
+  <div class="main">
+    {{ topbar(session.user_name, 'Student') }}
+    <div class="content">
+      <div class="section-title fade-up">My Profile</div>
+      <p class="section-sub fade-up">Your account details and writing profile status</p>
+
+      <div style="max-width:600px">
+        <div class="card fade-up">
+          <div class="card-body" style="text-align:center;padding-top:40px;padding-bottom:40px">
+            <div style="width:90px;height:90px;border-radius:24px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:2.5rem;font-family:'Syne',sans-serif;font-weight:800;margin:0 auto 20px;box-shadow:0 16px 48px rgba(99,115,255,0.4)">
+              {{ user.name[0].upper() }}
+            </div>
+            <h2 style="font-size:1.5rem;margin-bottom:4px">{{ user.name }}</h2>
+            <p style="color:var(--text2);margin-bottom:24px">{{ user.email }}</p>
+            <div style="display:flex;gap:12px;justify-content:center">
+              <span class="badge badge-graded"><i class="fas fa-user-graduate"></i> Student</span>
+              {% if user.department %}<span class="badge badge-low">{{ user.department }}</span>{% endif %}
+            </div>
+          </div>
+          <div style="border-top:1px solid var(--border)">
+            <div style="display:grid;grid-template-columns:1fr 1fr">
+              {% set items = [('Student ID', user.student_id or 'N/A', 'fa-id-card', 'blue'), ('Department', user.department or 'N/A', 'fa-building-columns', 'teal'), ('Member Since', user.created_at[:10] if user.created_at else 'N/A', 'fa-calendar', 'gold'), ('Account Type', 'Student', 'fa-user-graduate', 'pink')] %}
+              {% for label, val, icon, color in items %}
+              <div style="padding:20px 24px;border-bottom:1px solid var(--border);border-right:{% if loop.index is odd %}1px solid var(--border){% else %}none{% endif %}">
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+                  <i class="fas {{ icon }}" style="color:var(--{{ color }});font-size:0.85rem"></i>
+                  <span style="font-size:0.75rem;color:var(--text2);text-transform:uppercase;letter-spacing:0.06em;font-weight:700">{{ label }}</span>
+                </div>
+                <div style="font-weight:700;font-size:0.95rem">{{ val }}</div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>function toggleSidebar() { document.querySelector('.sidebar').classList.toggle('open'); }</script>
+{% endblock %}

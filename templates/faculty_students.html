@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import sidebar, topbar %}
+{% block title %}TrueScript — Students{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+{% block content %}
+<div class="layout">
+  {{ sidebar('faculty', 'students') }}
+  <div class="main">
+    {{ topbar(session.user_name, 'Faculty') }}
+    <div class="content">
+      <div class="section-title fade-up">Student Registry</div>
+      <p class="section-sub fade-up">All registered students and their submission statistics</p>
+
+      <div class="card fade-up">
+        <div class="card-header">
+          <h3><i class="fas fa-users" style="color:var(--teal);margin-right:8px"></i>Students ({{ students|length }})</h3>
+          <input placeholder="🔍 Search..." style="padding:8px 14px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:0.85rem;outline:none;width:200px" oninput="this.closest('.card').querySelectorAll('tbody tr').forEach(r=>r.style.display=r.textContent.toLowerCase().includes(this.value.toLowerCase())?'':'none')">
+        </div>
+        {% if students %}
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Student</th><th>Dept.</th><th>Student ID</th><th>Submissions</th><th>Avg Score</th><th>Since</th></tr></thead>
+            <tbody>
+              {% for s in students %}
+              <tr>
+                <td style="color:var(--text2)">{{ loop.index }}</td>
+                <td>
+                  <div style="display:flex;align-items:center;gap:12px">
+                    <div style="width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:0.9rem;flex-shrink:0">{{ s.name[0].upper() }}</div>
+                    <div>
+                      <div style="font-weight:700">{{ s.name }}</div>
+                      <div style="font-size:0.78rem;color:var(--text2)">{{ s.email }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td style="color:var(--text2)">{{ s.department or '—' }}</td>
+                <td style="font-family:monospace;color:var(--accent)">{{ s.student_id or 'N/A' }}</td>
+                <td><span class="badge badge-graded">{{ s.sub_count }}</span></td>
+                <td>
+                  {% if s.avg_score %}
+                  <div class="score-bar-wrap">
+                    <div class="score-bar">
+                      <div class="score-fill {% if s.avg_score >= 70 %}high{% elif s.avg_score >= 40 %}medium{% else %}low{% endif %}" style="width:{{ s.avg_score|int }}%"></div>
+                    </div>
+                    <span class="score-num">{{ s.avg_score|int }}%</span>
+                  </div>
+                  {% else %}—{% endif %}
+                </td>
+                <td style="color:var(--text2);font-size:0.82rem">{{ s.created_at[:10] if s.created_at else '—' }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+          <i class="fas fa-user-slash"></i>
+          <h3>No students registered yet</h3>
+          <p>Students will appear here once they sign up</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>function toggleSidebar() { document.querySelector('.sidebar').classList.toggle('open'); }</script>
+{% endblock %}

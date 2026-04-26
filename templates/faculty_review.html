@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import sidebar, topbar %}
+{% block title %}TrueScript — Review Assignment{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+<style>
+.report-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+.report-metric { background: var(--card2); border: 1px solid var(--border); border-radius: 14px; padding: 20px; text-align: center; }
+.report-metric .metric-val { font-size: 2rem; font-weight: 800; font-family: 'Syne', sans-serif; margin-bottom: 4px; }
+.report-metric .metric-label { font-size: 0.8rem; color: var(--text2); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+.detail-row { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--border); }
+.detail-row:last-child { border: none; }
+.detail-key { font-size: 0.85rem; color: var(--text2); font-weight: 500; }
+.detail-val { font-size: 0.9rem; font-weight: 700; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="layout">
+  {{ sidebar('faculty', 'dashboard') }}
+  <div class="main">
+    {{ topbar(session.user_name, 'Faculty') }}
+    <div class="content">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
+        <a href="{{ url_for('faculty_dashboard') }}" style="color:var(--text2);font-size:0.9rem"><i class="fas fa-arrow-left"></i> Back</a>
+      </div>
+      <div class="section-title fade-up">Assignment Review</div>
+      <p class="section-sub fade-up">Authenticity report for <strong style="color:var(--text)">{{ assignment.student_name }}</strong></p>
+
+      {% if assignment.flagged %}
+      <div class="alert alert-flagged fade-up">
+        <i class="fas fa-triangle-exclamation" style="font-size:1.2rem"></i>
+        <div><strong>This assignment is flagged.</strong> AI risk or plagiarism levels exceeded thresholds. Please review carefully.</div>
+      </div>
+      {% else %}
+      <div class="alert alert-ok fade-up">
+        <i class="fas fa-shield-check" style="font-size:1.2rem"></i>
+        <div><strong>This assignment passed authenticity checks.</strong> All metrics are within acceptable thresholds.</div>
+      </div>
+      {% endif %}
+
+      <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:20px;align-items:start">
+        <div>
+          <div class="card fade-up" style="margin-bottom:20px">
+            <div class="card-header"><h3><i class="fas fa-chart-pie" style="color:var(--accent);margin-right:8px"></i>Authenticity Report</h3></div>
+            <div style="padding:24px">
+              <div class="report-grid">
+                <div class="report-metric">
+                  <div class="metric-val" style="color:{% if assignment.authenticity_score >= 70 %}var(--success){% elif assignment.authenticity_score >= 40 %}var(--warning){% else %}var(--danger){% endif %}">{{ assignment.authenticity_score }}%</div>
+                  <div class="metric-label">Authenticity Score</div>
+                </div>
+                <div class="report-metric">
+                  <div class="metric-val" style="color:{% if assignment.plagiarism_score < 15 %}var(--success){% elif assignment.plagiarism_score < 30 %}var(--warning){% else %}var(--danger){% endif %}">{{ assignment.plagiarism_score }}%</div>
+                  <div class="metric-label">Plagiarism</div>
+                </div>
+              </div>
+              <div class="report-grid">
+                <div class="report-metric">
+                  <div class="metric-val" style="color:{% if assignment.ai_risk == 'Low' %}var(--success){% elif assignment.ai_risk == 'Medium' %}var(--warning){% else %}var(--danger){% endif %}">{{ assignment.ai_risk }}</div>
+                  <div class="metric-label">AI Risk Level</div>
+                </div>
+                <div class="report-metric">
+                  <div class="metric-val" style="color:{% if assignment.forgery_risk == 'Low' %}var(--success){% elif assignment.forgery_risk == 'Medium' %}var(--warning){% else %}var(--danger){% endif %}">{{ assignment.forgery_risk }}</div>
+                  <div class="metric-label">Forgery Risk</div>
+                </div>
+              </div>
+
+              <div>
+                <div class="detail-row"><span class="detail-key">Current Grade</span><span class="detail-val" style="font-size:1.3rem;color:{% if assignment.grade in ['A+','A'] %}var(--success){% elif assignment.grade == 'B' %}var(--accent){% elif assignment.grade == 'C' %}var(--warning){% else %}var(--danger){% endif %}">{{ assignment.grade }}</span></div>
+                <div class="detail-row"><span class="detail-key">Marks Awarded</span><span class="detail-val">{{ assignment.marks }} / 100</span></div>
+                <div class="detail-row"><span class="detail-key">Status</span><span class="detail-val"><span class="badge badge-{{ assignment.status|lower }}">{{ assignment.status }}</span></span></div>
+                <div class="detail-row"><span class="detail-key">Submitted</span><span class="detail-val">{{ assignment.submitted_at[:16] }}</span></div>
+                {% if assignment.report_notes %}
+                <div class="detail-row"><span class="detail-key">Analysis Notes</span><span class="detail-val" style="font-weight:500;color:var(--text2);font-size:0.82rem">{{ assignment.report_notes }}</span></div>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
+          {% if assignment.flagged %}
+          <div class="card fade-up">
+            <div class="card-header"><h3><i class="fas fa-gavel" style="color:var(--pink);margin-right:8px"></i>Faculty Decision</h3></div>
+            <div class="card-body">
+              <form method="POST">
+                <div class="form-group">
+                  <label>Review Notes</label>
+                  <textarea class="form-control" name="notes" placeholder="Add your notes or reason for decision..."></textarea>
+                </div>
+                <div style="display:flex;gap:12px">
+                  <button type="submit" name="action" value="approve" class="btn btn-success" style="flex:1;justify-content:center">
+                    <i class="fas fa-check"></i> Approve Assignment
+                  </button>
+                  <button type="submit" name="action" value="reject" class="btn btn-danger" style="flex:1;justify-content:center">
+                    <i class="fas fa-xmark"></i> Reject Assignment
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+          {% endif %}
+        </div>
+
+        <div class="card fade-up">
+          <div class="card-header"><h3><i class="fas fa-user" style="color:var(--teal);margin-right:8px"></i>Student Info</h3></div>
+          <div class="card-body">
+            <div style="text-align:center;padding:16px 0 24px">
+              <div style="width:60px;height:60px;border-radius:16px;background:linear-gradient(135deg,var(--teal),#00b8a9);display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:800;margin:0 auto 12px">
+                {{ assignment.student_name[0].upper() }}
+              </div>
+              <h3 style="margin-bottom:4px">{{ assignment.student_name }}</h3>
+              <p style="color:var(--text2);font-size:0.85rem">{{ assignment.student_email }}</p>
+            </div>
+            <div class="detail-row"><span class="detail-key">Student ID</span><span class="detail-val">{{ assignment.sid or 'N/A' }}</span></div>
+            <div class="detail-row"><span class="detail-key">Assignment</span><span class="detail-val">{{ assignment.title }}</span></div>
+            <div class="detail-row"><span class="detail-key">Subject</span><span class="detail-val">{{ assignment.subject or '—' }}</span></div>
+            {% if assignment.filename %}
+            <div class="detail-row"><span class="detail-key">File</span><span class="detail-val" style="color:var(--accent)"><i class="fas fa-file"></i> {{ assignment.filename }}</span></div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>function toggleSidebar() { document.querySelector('.sidebar').classList.toggle('open'); }</script>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% macro sidebar(role, active) %}
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon"><i class="fas fa-shield-halved"></i></div>
+    <span class="brand-name">TrueScript</span>
+  </div>
+  <nav class="sidebar-nav">
+    {% if role == 'student' %}
+    <a href="{{ url_for('student_dashboard') }}" class="nav-item {% if active == 'dashboard' %}active{% endif %}">
+      <i class="fas fa-grid-2"></i><span>Dashboard</span>
+    </a>
+    <a href="{{ url_for('student_submit') }}" class="nav-item {% if active == 'submit' %}active{% endif %}">
+      <i class="fas fa-file-arrow-up"></i><span>Submit Assignment</span>
+    </a>
+    <a href="{{ url_for('student_profile') }}" class="nav-item {% if active == 'profile' %}active{% endif %}">
+      <i class="fas fa-user-circle"></i><span>My Profile</span>
+    </a>
+    {% else %}
+    <a href="{{ url_for('faculty_dashboard') }}" class="nav-item {% if active == 'dashboard' %}active{% endif %}">
+      <i class="fas fa-grid-2"></i><span>Dashboard</span>
+    </a>
+    <a href="{{ url_for('faculty_students') }}" class="nav-item {% if active == 'students' %}active{% endif %}">
+      <i class="fas fa-users"></i><span>Students</span>
+    </a>
+    {% endif %}
+  </nav>
+  <div class="sidebar-footer">
+    <a href="{{ url_for('logout') }}" class="nav-item logout">
+      <i class="fas fa-arrow-right-from-bracket"></i><span>Logout</span>
+    </a>
+  </div>
+</aside>
+{% endmacro %}
+
+{% macro topbar(name, role) %}
+<header class="topbar">
+  <div class="topbar-left">
+    <button class="menu-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+    <div class="page-title-area">
+      <p class="welcome-text">Welcome back,</p>
+      <h2 class="page-name">{{ name }} <span class="role-chip">{{ role }}</span></h2>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <button class="icon-btn"><i class="fas fa-bell"></i><span class="notif-dot"></span></button>
+    <div class="user-avatar">{{ name[0].upper() }}</div>
+  </div>
+</header>
+{% endmacro %}

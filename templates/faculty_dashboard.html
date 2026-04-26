@@ -1,0 +1,185 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import sidebar, topbar %}
+{% block title %}TrueScript — Faculty Dashboard{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+{% block content %}
+<div class="layout">
+  {{ sidebar('faculty', 'dashboard') }}
+  <div class="main">
+    {{ topbar(session.user_name, 'Faculty') }}
+    <div class="content">
+
+      <div class="section-title fade-up">Faculty Dashboard</div>
+      <p class="section-sub fade-up">Monitor student submissions and authenticity reports</p>
+
+      <div class="stats-grid">
+        <div class="stat-card blue fade-up">
+          <div class="stat-icon blue"><i class="fas fa-file-lines"></i></div>
+          <div class="stat-label">Total Submissions</div>
+          <div class="stat-value">{{ total }}</div>
+        </div>
+        <div class="stat-card pink fade-up">
+          <div class="stat-icon pink"><i class="fas fa-flag"></i></div>
+          <div class="stat-label">Flagged Cases</div>
+          <div class="stat-value">{{ flagged }}</div>
+          <div class="stat-sub">Needs review</div>
+        </div>
+        <div class="stat-card green fade-up">
+          <div class="stat-icon green"><i class="fas fa-check-double"></i></div>
+          <div class="stat-label">Graded</div>
+          <div class="stat-value">{{ graded }}</div>
+        </div>
+        <div class="stat-card teal fade-up">
+          <div class="stat-icon teal"><i class="fas fa-users"></i></div>
+          <div class="stat-label">Students</div>
+          <div class="stat-value">{{ students_count }}</div>
+        </div>
+        <div class="stat-card gold fade-up">
+          <div class="stat-icon gold"><i class="fas fa-shield-check"></i></div>
+          <div class="stat-label">Avg Authenticity</div>
+          <div class="stat-value">{{ avg_auth }}%</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card fade-up">
+          <div class="card-header">
+            <h3><i class="fas fa-chart-bar" style="color:var(--accent);margin-right:8px"></i>Submission Analytics</h3>
+          </div>
+          <div class="chart-wrap"><canvas id="barChart"></canvas></div>
+        </div>
+        <div class="card fade-up">
+          <div class="card-header">
+            <h3><i class="fas fa-triangle-exclamation" style="color:var(--pink);margin-right:8px"></i>Risk Distribution</h3>
+          </div>
+          <div class="donut-wrap">
+            <canvas id="riskChart" style="max-width:140px;max-height:140px"></canvas>
+            <div class="donut-legend">
+              <div class="legend-item"><div class="legend-dot" style="background:var(--success)"></div>Authentic ({{ assignments|selectattr('flagged','eq',0)|list|length }})</div>
+              <div class="legend-item"><div class="legend-dot" style="background:var(--danger)"></div>Flagged ({{ flagged }})</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {% if assignments|selectattr('flagged','eq',1)|list|length > 0 %}
+      <div class="alert alert-flagged fade-up">
+        <i class="fas fa-triangle-exclamation" style="font-size:1.2rem"></i>
+        <div><strong>{{ flagged }} flagged submission(s)</strong> require your review below.</div>
+      </div>
+      {% endif %}
+
+      <div class="card fade-up">
+        <div class="card-header">
+          <h3><i class="fas fa-table-list" style="color:var(--accent2);margin-right:8px"></i>All Submissions</h3>
+          <div style="display:flex;gap:8px">
+            <input id="search-box" placeholder="🔍 Search student..." style="padding:8px 14px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:0.85rem;outline:none;width:200px" oninput="filterTable(this.value)">
+          </div>
+        </div>
+        {% if assignments %}
+        <div class="table-wrap">
+          <table id="main-table">
+            <thead>
+              <tr><th>Student</th><th>Assignment</th><th>Authenticity</th><th>AI Risk</th><th>Plagiarism</th><th>Grade</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+              {% for a in assignments %}
+              <tr class="{% if a.flagged %}flagged-row{% endif %}">
+                <td>
+                  <div style="font-weight:700">{{ a.student_name }}</div>
+                  <div style="font-size:0.78rem;color:var(--text2)">{{ a.sid or '' }}</div>
+                </td>
+                <td>
+                  <div style="font-weight:600;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ a.title }}</div>
+                  <div style="font-size:0.78rem;color:var(--text2)">{{ a.subject or '—' }}</div>
+                </td>
+                <td>
+                  <div class="score-bar-wrap">
+                    <div class="score-bar">
+                      <div class="score-fill {% if a.authenticity_score >= 70 %}high{% elif a.authenticity_score >= 40 %}medium{% else %}low{% endif %}" style="width:{{ a.authenticity_score }}%"></div>
+                    </div>
+                    <span class="score-num">{{ a.authenticity_score }}%</span>
+                  </div>
+                </td>
+                <td><span class="badge badge-{{ a.ai_risk|lower }}">{{ a.ai_risk }}</span></td>
+                <td style="font-weight:700;color:{% if a.plagiarism_score < 15 %}var(--success){% elif a.plagiarism_score < 30 %}var(--warning){% else %}var(--danger){% endif %}">{{ a.plagiarism_score }}%</td>
+                <td><span style="font-weight:800;color:{% if a.grade in ['A+','A'] %}var(--success){% elif a.grade == 'B' %}var(--accent){% elif a.grade == 'C' %}var(--warning){% else %}var(--danger){% endif %}">{{ a.grade }}</span></td>
+                <td>
+                  {% if a.flagged %}
+                    <span class="badge badge-high"><i class="fas fa-flag"></i> Flagged</span>
+                  {% else %}
+                    <span class="badge badge-{{ a.status|lower }}">{{ a.status }}</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if a.flagged %}
+                  <a href="{{ url_for('faculty_review', aid=a.id) }}" class="btn btn-danger" style="padding:7px 14px;font-size:0.8rem">
+                    <i class="fas fa-eye"></i> Review
+                  </a>
+                  {% else %}
+                  <a href="{{ url_for('faculty_review', aid=a.id) }}" class="btn btn-outline" style="padding:7px 14px;font-size:0.8rem">
+                    <i class="fas fa-eye"></i> View
+                  </a>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+          <i class="fas fa-inbox"></i>
+          <h3>No submissions yet</h3>
+          <p>Students haven't submitted any assignments yet</p>
+        </div>
+        {% endif %}
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+function toggleSidebar() { document.querySelector('.sidebar').classList.toggle('open'); }
+Chart.defaults.color = '#8b90b8';
+Chart.defaults.borderColor = 'rgba(99,115,255,0.12)';
+
+fetch('/api/stats').then(r => r.json()).then(data => {
+  new Chart(document.getElementById('barChart'), {
+    type: 'bar',
+    data: {
+      labels: data.labels,
+      datasets: [
+        { label: 'Authenticity', data: data.scores, backgroundColor: 'rgba(99,115,255,0.6)', borderRadius: 6 },
+        { label: 'AI Risk', data: data.ai_risk, backgroundColor: 'rgba(255,79,154,0.4)', borderRadius: 6 }
+      ]
+    },
+    options: { plugins: { legend: { labels: { font: { family: 'DM Sans' } } } }, scales: { y: { min: 0, max: 100, grid: { color: 'rgba(255,255,255,0.04)' } }, x: { grid: { display: false } } } }
+  });
+});
+
+const flagged = {{ flagged }};
+const ok = {{ total - flagged }};
+new Chart(document.getElementById('riskChart'), {
+  type: 'doughnut',
+  data: { labels: ['Authentic', 'Flagged'], datasets: [{ data: [ok||1, flagged||0], backgroundColor: ['#00e5a0','#ff4f6a'], borderWidth: 0 }] },
+  options: { cutout: '68%', plugins: { legend: { display: false } } }
+});
+
+function filterTable(q) {
+  document.querySelectorAll('#main-table tbody tr').forEach(row => {
+    row.style.display = row.textContent.toLowerCase().includes(q.toLowerCase()) ? '' : 'none';
+  });
+}
+
+// highlight flagged rows
+document.querySelectorAll('.flagged-row').forEach(row => {
+  row.style.background = 'rgba(255,79,106,0.04)';
+});
+</script>
+{% endblock %}

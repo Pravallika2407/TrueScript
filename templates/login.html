@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+{% block title %}TrueScript — Login{% endblock %}
+{% block extra_css %}
+<style>
+.auth-wrapper { display: flex; min-height: 100vh; }
+.auth-left {
+  flex: 1; position: relative; overflow: hidden;
+  background: linear-gradient(145deg, #0a0d1f 0%, #0f1535 40%, #1a0a2e 100%);
+  display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 60px;
+}
+.auth-left::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse 80% 80% at 30% 50%, rgba(99,115,255,0.12) 0%, transparent 70%),
+              radial-gradient(ellipse 60% 60% at 70% 20%, rgba(167,139,250,0.08) 0%, transparent 60%),
+              radial-gradient(ellipse 50% 50% at 80% 80%, rgba(0,229,204,0.06) 0%, transparent 60%);
+}
+.orb { position: absolute; border-radius: 50%; filter: blur(60px); opacity: 0.5; animation: float 6s ease-in-out infinite; }
+.orb1 { width: 300px; height: 300px; background: radial-gradient(circle, rgba(99,115,255,0.4), transparent); top: -100px; left: -100px; animation-delay: 0s; }
+.orb2 { width: 200px; height: 200px; background: radial-gradient(circle, rgba(0,229,204,0.3), transparent); bottom: 100px; right: 50px; animation-delay: 2s; }
+.orb3 { width: 150px; height: 150px; background: radial-gradient(circle, rgba(255,79,154,0.3), transparent); top: 50%; left: 50%; animation-delay: 4s; }
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-20px)} }
+.brand-logo { position: relative; z-index: 2; text-align: center; margin-bottom: 50px; }
+.brand-logo .logo-icon { width: 80px; height: 80px; background: linear-gradient(135deg, var(--accent), var(--accent2)); border-radius: 20px; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; box-shadow: 0 20px 60px rgba(99,115,255,0.4); font-size: 2rem; }
+.brand-logo h1 { font-size: 2.5rem; font-weight: 800; letter-spacing: -0.02em; background: linear-gradient(135deg, #fff, var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.brand-logo p { color: var(--text2); font-size: 1rem; margin-top: 8px; }
+.features-list { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 18px; }
+.feature-item { display: flex; align-items: center; gap: 16px; padding: 16px 20px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 14px; backdrop-filter: blur(10px); transition: all 0.3s; }
+.feature-item:hover { background: rgba(99,115,255,0.08); border-color: rgba(99,115,255,0.3); transform: translateX(6px); }
+.feat-icon { width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+.feat-icon.purple { background: rgba(99,115,255,0.2); color: var(--accent); }
+.feat-icon.teal { background: rgba(0,229,204,0.15); color: var(--teal); }
+.feat-icon.pink { background: rgba(255,79,154,0.15); color: var(--pink); }
+.feat-icon.gold { background: rgba(255,209,102,0.15); color: var(--gold); }
+.feature-item span { font-size: 0.9rem; color: var(--text); }
+
+.auth-right {
+  width: 480px; flex-shrink: 0; padding: 60px 50px;
+  background: var(--bg2); display: flex; flex-direction: column; justify-content: center;
+  border-left: 1px solid var(--border);
+}
+.auth-right h2 { font-size: 2rem; font-weight: 800; margin-bottom: 8px; }
+.auth-right .subtitle { color: var(--text2); margin-bottom: 36px; font-size: 0.95rem; }
+.role-tabs { display: flex; gap: 8px; margin-bottom: 28px; padding: 6px; background: var(--card); border-radius: 12px; border: 1px solid var(--border); }
+.role-tab { flex: 1; padding: 10px; border-radius: 8px; text-align: center; cursor: pointer; font-weight: 600; font-size: 0.9rem; color: var(--text2); transition: all 0.25s; border: none; background: transparent; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.role-tab.active { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: white; box-shadow: 0 4px 16px rgba(99,115,255,0.3); }
+.form-group { margin-bottom: 20px; }
+.form-group label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--text2); margin-bottom: 8px; letter-spacing: 0.04em; text-transform: uppercase; }
+.form-control { width: 100%; padding: 14px 16px; background: var(--card); border: 1.5px solid var(--border); border-radius: 12px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 0.95rem; transition: all 0.25s; outline: none; }
+.form-control:focus { border-color: var(--accent); background: rgba(99,115,255,0.05); box-shadow: 0 0 0 3px rgba(99,115,255,0.1); }
+.form-control::placeholder { color: var(--text2); opacity: 0.6; }
+.input-icon-wrap { position: relative; }
+.input-icon-wrap .form-control { padding-left: 44px; }
+.input-icon-wrap .i-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text2); font-size: 0.95rem; }
+.btn-block { width: 100%; justify-content: center; padding: 15px; font-size: 1rem; border-radius: 14px; margin-top: 8px; }
+.auth-footer { margin-top: 24px; text-align: center; color: var(--text2); font-size: 0.9rem; }
+.auth-footer a { color: var(--accent); font-weight: 600; }
+.auth-footer a:hover { color: var(--accent2); }
+.divider { display: flex; align-items: center; gap: 14px; margin: 24px 0; color: var(--text2); font-size: 0.85rem; }
+.divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+</style>
+{% endblock %}
+{% block content %}
+<div class="auth-wrapper">
+  <div class="auth-left">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+    <div class="brand-logo">
+      <div class="logo-icon"><i class="fas fa-shield-halved"></i></div>
+      <h1>TrueScript</h1>
+      <p>AI-Powered Assignment Authenticity Platform</p>
+    </div>
+    <div class="features-list">
+      <div class="feature-item">
+        <div class="feat-icon purple"><i class="fas fa-brain"></i></div>
+        <span>AI Content Detection & Writing Analysis</span>
+      </div>
+      <div class="feature-item">
+        <div class="feat-icon teal"><i class="fas fa-fingerprint"></i></div>
+        <span>Authorship Verification Fingerprinting</span>
+      </div>
+      <div class="feature-item">
+        <div class="feat-icon pink"><i class="fas fa-pen-nib"></i></div>
+        <span>Handwriting Analysis & Forgery Detection</span>
+      </div>
+      <div class="feature-item">
+        <div class="feat-icon gold"><i class="fas fa-star"></i></div>
+        <span>Automated Grading & Authenticity Reports</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="auth-right">
+    <h2>Welcome Back 👋</h2>
+    <p class="subtitle">Sign in to continue to TrueScript</p>
+
+    <div class="role-tabs">
+      <button class="role-tab active" id="tab-student" onclick="setRole('student')">
+        <i class="fas fa-user-graduate"></i> Student
+      </button>
+      <button class="role-tab" id="tab-faculty" onclick="setRole('faculty')">
+        <i class="fas fa-chalkboard-teacher"></i> Faculty
+      </button>
+    </div>
+
+    <form method="POST">
+      <input type="hidden" name="role" id="role-input" value="student">
+      <div class="form-group">
+        <label>Email Address</label>
+        <div class="input-icon-wrap">
+          <i class="i-icon fas fa-envelope"></i>
+          <input class="form-control" type="email" name="email" placeholder="your@email.com" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <div class="input-icon-wrap">
+          <i class="i-icon fas fa-lock"></i>
+          <input class="form-control" type="password" name="password" placeholder="••••••••" required>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">
+        <i class="fas fa-arrow-right-to-bracket"></i> Sign In
+      </button>
+    </form>
+
+    <div class="divider">or</div>
+    <div class="auth-footer">
+      Don't have an account? <a href="{{ url_for('signup') }}">Create one →</a>
+    </div>
+    <div class="auth-footer" style="margin-top:12px;">
+      <small style="color:var(--text2);opacity:0.6;">Demo: signup as student or faculty first, then login.</small>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function setRole(role) {
+  document.getElementById('role-input').value = role;
+  document.getElementById('tab-student').classList.toggle('active', role === 'student');
+  document.getElementById('tab-faculty').classList.toggle('active', role === 'faculty');
+}
+</script>
+{% endblock %}
